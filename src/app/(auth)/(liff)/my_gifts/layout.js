@@ -3,7 +3,7 @@ import { CheckLayoutPermission, LegacyNextLink } from "@/components/Global";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { AppBar, Box, Toolbar, Typography } from "@mui/material";
 
-export default function MenuLayout({ children }) {
+export default function Layout({ children }) {
   return (
     <CheckLayoutPermission permissions="no_permission">
       <Box

@@ -3,7 +3,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { AppBar, Box, Grid, Toolbar, Typography } from "@mui/material";
 import NextImage from "next/image";
 
-export default function MenuLayout({ children }) {
+export default function Layout({ children }) {
   const auth = useAuth();
 
   return (

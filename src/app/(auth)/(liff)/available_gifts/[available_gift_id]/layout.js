@@ -3,7 +3,7 @@ import { CheckLayoutPermission, LegacyNextLink } from "@/components/Global";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { AppBar, Box, Toolbar, Typography } from "@mui/material";
 
-export default function MenuLayout({ children }) {
+export default function Layout({ children }) {
   return (
     <CheckLayoutPermission permissions="no_permission">
       <Box
@@ -22,7 +22,7 @@ export default function MenuLayout({ children }) {
           }}
         >
           <Toolbar>
-            <LegacyNextLink href="/gifts">
+            <LegacyNextLink href="/available_gifts">
               <ArrowBackIcon fontSize="large" sx={{ pr: 1 }} />
             </LegacyNextLink>
             <Box
@@ -38,7 +38,7 @@ export default function MenuLayout({ children }) {
                 color="tertiary"
                 sx={{ fontWeight: "bold", fontSize: "1.25rem" }}
               >
-                Accept Gift
+                How would you like it?
               </Typography>
             </Box>
           </Toolbar>

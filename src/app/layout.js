@@ -55,7 +55,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body
         className={`${notoSans.variable} ${notoSansThai.variable}`}
-        style={{ backgroundColor: "#edebeb", margin: 0 }}
+        style={{ backgroundColor: "#fefcf5", margin: 0 }}
       >
         <MUIThemeProvider>{children}</MUIThemeProvider>
 

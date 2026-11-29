@@ -43,7 +43,7 @@ export default function Page() {
                   }}
                 >
                   <Typography variant="body" color="primary">
-                    12
+                    0
                   </Typography>
                 </Box>
               </Grid>
@@ -88,7 +88,7 @@ export default function Page() {
                   }}
                 >
                   <Typography variant="body" color="tertiary">
-                    12
+                    0
                   </Typography>
                 </Box>
               </Grid>
