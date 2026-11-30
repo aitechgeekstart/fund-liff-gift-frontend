@@ -1,8 +1,11 @@
 "use client";
 import { LegacyNextLink } from "@/components/Global";
+import { useGiftCampaignCustomerCounts } from "@/swr/use-gift-campaign-customers";
 import { Box, Grid, Typography } from "@mui/material";
 
 export default function Page() {
+  const { data } = useGiftCampaignCustomerCounts(true);
+
   return (
     <Grid container spacing={2}>
       <Grid size={12}>
@@ -43,7 +46,7 @@ export default function Page() {
                   }}
                 >
                   <Typography variant="body" color="primary">
-                    0
+                    {data.available_count}
                   </Typography>
                 </Box>
               </Grid>
@@ -88,7 +91,7 @@ export default function Page() {
                   }}
                 >
                   <Typography variant="body" color="tertiary">
-                    0
+                    {data.gifts_count}
                   </Typography>
                 </Box>
               </Grid>

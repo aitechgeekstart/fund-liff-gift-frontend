@@ -36,3 +36,19 @@ export function useMyGifts(isReady = false, params = {}) {
     data,
   };
 }
+
+export function useGiftCampaignCustomerCounts(isReady = false, params = {}) {
+  const swr = useCustomSWR(
+    isReady,
+    "/api/v1/liff/gift_campaign_customers/counts",
+    true,
+    null,
+    params,
+  );
+  const data = swr.data;
+
+  return {
+    ...swr,
+    data,
+  };
+}

@@ -52,7 +52,7 @@ export default function Page() {
       email: lineUser.customer.email,
     });
     const response = await fetcherWithAuth(
-      `/api/v1/liff/gift_campaign_customers/${params.available_gift_id}/my_redeem`,
+      `/api/v1/liff/gift_campaign_customers/${params.available_gift_id}/redeem`,
       {
         method: "POST",
         body: allParams,
