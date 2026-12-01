@@ -11,17 +11,21 @@ const StyledTextField = styled(TextField, {
 })(({ theme }) => ({
   margin: 0,
   fontSize: "14px",
+
   textarea: {
     color: theme.palette.contrastText.default,
     padding: "3px 8px !important",
+    backgroundColor: theme.palette.white.main,
   },
   input: {
     color: theme.palette.contrastText.default,
     padding: "11px 10px !important",
+    backgroundColor: theme.palette.white.main,
   },
   ".Mui-disabled": {
-    backgroundColor: theme.palette.grey[100],
     borderColor: theme.palette.grey[500],
+    input: { backgroundColor: "unset" },
+    textarea: { backgroundColor: "unset" },
   },
   ".MuiTextField": {
     "& .MuiFormHelperText-root": {

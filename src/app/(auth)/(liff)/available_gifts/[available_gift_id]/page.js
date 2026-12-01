@@ -9,7 +9,15 @@ import {
 import GiftVoucherCard from "@/components/Info/GiftVoucherCard";
 import { useAuth } from "@/hooks/use-auth";
 import { useMyAvailable } from "@/swr/use-gift-campaign-customers";
-import { Box, Card, Grid, Typography } from "@mui/material";
+import InfoIcon from "@mui/icons-material/Info";
+import {
+  Box,
+  Card,
+  Checkbox,
+  FormControlLabel,
+  Grid,
+  Typography,
+} from "@mui/material";
 import { find, isEmpty } from "lodash";
 import { useParams, useRouter } from "next/navigation";
 import { useSnackbar } from "notistack";
@@ -28,6 +36,7 @@ const selectedStyled = {
 
 const defaultData = {
   fulfillment_type: "digital",
+  mailing_address: {},
 };
 
 export default function Page() {
@@ -36,6 +45,7 @@ export default function Page() {
   const { fetcherWithAuth, lineUser } = useAuth();
   const { enqueueSnackbar } = useSnackbar();
   const [formData, setFormData] = useImmer(defaultData);
+  const [error, setError] = useState({});
   const [loading, setLoading] = useState(false);
   const [openAddressForm, setOpenAddressForm] = useState(false);
 
@@ -52,35 +62,77 @@ export default function Page() {
     });
   };
 
-  const redeem = async () => {
+  const onFormAddressChange = (key, value) => {
+    setFormData((draft) => {
+      draft["mailing_address"][key] = value;
+    });
+  };
+
+  const handleCloseAddressForm = () => {
+    setOpenAddressForm(false);
+    setFormData({
+      ...formData,
+      mailing_address: {},
+    });
+  };
+
+  const handleSetMailingAddress = (checked) => {
+    const _params = {
+      ...formData,
+    };
+    if (checked) {
+      _params["mailing_address"] = lineUser.customer.mailing_address;
+    } else {
+      _params["mailing_address"] = {};
+    }
+    setFormData(_params);
+  };
+
+  const handleRedeem = () => {
     setLoading(true);
     if (formData.fulfillment_type === "physical") {
       setOpenAddressForm(true);
+      setLoading(false);
     } else {
-      const allParams = JSON.stringify({
+      const _params = {
         fulfillment_type: formData.fulfillment_type,
         email: lineUser.customer.email,
-      });
-      const response = await fetcherWithAuth(
-        `/api/v1/liff/gift_campaign_customers/${params.available_gift_id}/redeem`,
-        {
-          method: "POST",
-          body: allParams,
-        },
-      );
+      };
+      redeem(_params);
+    }
+  };
 
-      if (response && response.success) {
-        enqueueSnackbar("Redeemed", {
-          variant: "success",
-        });
-        setLoading(false);
-        router.push("/successfully_redeemed");
-      } else {
-        enqueueSnackbar(response.error, {
-          variant: "warning",
-        });
-        setLoading(false);
-      }
+  const handleRedeemWithAddress = () => {
+    setLoading(true);
+    let _params = {
+      fulfillment_type: formData.fulfillment_type,
+      email: lineUser.customer.email,
+      mailing_address: formData.mailing_address,
+    };
+    redeem(_params);
+  };
+
+  const redeem = async (_params) => {
+    const allParams = JSON.stringify(_params);
+    const response = await fetcherWithAuth(
+      `/api/v1/liff/gift_campaign_customers/${params.available_gift_id}/redeem`,
+      {
+        method: "POST",
+        body: allParams,
+      },
+    );
+
+    if (response && response.success) {
+      enqueueSnackbar("Redeemed", {
+        variant: "success",
+      });
+      setLoading(false);
+      router.push("/successfully_redeemed");
+    } else {
+      enqueueSnackbar(response.error, {
+        variant: "warning",
+      });
+      setLoading(false);
     }
   };
 
@@ -156,7 +208,7 @@ export default function Page() {
             </Card>
           </Grid>
           <Grid size={12}>
-            <Button loading={loading} onClick={redeem}>
+            <Button loading={loading} onClick={handleRedeem}>
               Confirm
             </Button>
           </Grid>
@@ -169,34 +221,255 @@ export default function Page() {
           </Grid>
         </Grid>
       ) : (
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 12, md: 12 }} container>
-            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
-              <FormLabel>Recipient</FormLabel>
+        <Grid container spacing={1}>
+          <Grid container spacing={1} size={12} sx={{ px: 2 }}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }} container spacing={0.5}>
+              <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+                <FormLabel>Recipient</FormLabel>
+              </Grid>
+              <Grid
+                size={{ xs: 10, sm: 10, md: 10 }}
+                sx={{
+                  border: "1px solid #d8d8d8",
+                  padding: "10px",
+                  borderRadius: "10px",
+                }}
+              >
+                {`${lineUser.customer.full_name} ${lineUser.customer.mobile_number}`}
+              </Grid>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }} container spacing={0.5}>
+              <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+                <FormLabel>Address on file</FormLabel>
+              </Grid>
+              <Grid
+                size={{ xs: 10, sm: 10, md: 10 }}
+                sx={{
+                  border: "1px solid #d8d8d8",
+                  padding: "10px",
+                  borderRadius: "10px",
+                  textDecoration: "line-through solid #686868 1px",
+                  color: "#aeaeae",
+                  backgroundColor: (theme) => theme.palette.white.main,
+                }}
+              >
+                {lineUser.customer.mailing_address?.full_address}
+              </Grid>
             </Grid>
             <Grid size={{ xs: 12, sm: 12, md: 12 }}>
-              <TextField
-                value={`${lineUser.customer.full_name} ${lineUser.customer.mobile_number}`}
-                disabled
-                sx={{
-                  "&.Mui-disabled": { backgroundColor: "inherit !important" },
-                }}
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={formData.same_address}
+                    onChange={(checked) => {
+                      onFormChange("same_address", checked.target.checked);
+                      handleSetMailingAddress(checked.target.checked);
+                    }}
+                  />
+                }
+                label="Send to a different address"
               />
             </Grid>
           </Grid>
-          <Grid size={{ xs: 12, sm: 12, md: 12 }} container>
+          <Grid size={{ xs: 12, sm: 12, md: 12 }} container spacing={0.5}>
             <Grid size={{ xs: 12, sm: 12, md: 12 }}>
-              <FormLabel>Address on file</FormLabel>
+              <FormLabel>No</FormLabel>
             </Grid>
             <Grid size={{ xs: 12, sm: 12, md: 12 }}>
               <TextField
-                multiline
-                rows={3}
-                sx={{ whiteSpace: "pre" }}
-                value={lineUser.customer.mailing_address?.full_address}
-                disabled
+                value={formData.mailing_address.no}
+                helperText={error.no}
+                error={!!error.no}
+                onChange={(e) => onFormAddressChange("no", e.target.value)}
               />
             </Grid>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 12, md: 12 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>Room No</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 6, sm: 6, md: 6 }}>
+              <TextField
+                value={formData.mailing_address.room_no}
+                helperText={error.room_no}
+                error={!!error.room_no}
+                onChange={(e) => onFormAddressChange("room_no", e.target.value)}
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 6, sm: 6, md: 6 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>Floor</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <TextField
+                value={formData.mailing_address.floor}
+                helperText={error.floor}
+                error={!!error.floor}
+                onChange={(e) => onFormAddressChange("floor", e.target.value)}
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 6, sm: 6, md: 6 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>Building</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <TextField
+                value={formData.mailing_address.building}
+                helperText={error.building}
+                error={!!error.building}
+                onChange={(e) =>
+                  onFormAddressChange("building", e.target.value)
+                }
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 6, sm: 6, md: 6 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>Road</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <TextField
+                value={formData.mailing_address.road}
+                helperText={error.road}
+                error={!!error.road}
+                onChange={(e) => onFormAddressChange("road", e.target.value)}
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 6, sm: 6, md: 6 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>Moo</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <TextField
+                value={formData.mailing_address.moo}
+                helperText={error.moo}
+                error={!!error.moo}
+                onChange={(e) => onFormAddressChange("moo", e.target.value)}
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 6, sm: 6, md: 6 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>Soi</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <TextField
+                value={formData.mailing_address.soi}
+                helperText={error.soi}
+                error={!!error.soi}
+                onChange={(e) => onFormAddressChange("soi", e.target.value)}
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 12, md: 12 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>Province</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <TextField
+                value={formData.mailing_address.province}
+                helperText={error.province}
+                error={!!error.province}
+                onChange={(e) =>
+                  onFormAddressChange("province", e.target.value)
+                }
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 6, sm: 6, md: 6 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>District</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <TextField
+                value={formData.mailing_address.district}
+                helperText={error.district}
+                error={!!error.district}
+                onChange={(e) =>
+                  onFormAddressChange("district", e.target.value)
+                }
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 12, md: 12 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>Sub-District</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <TextField
+                value={formData.mailing_address.subdistrict}
+                helperText={error.subdistrict}
+                error={!!error.subdistrict}
+                onChange={(e) =>
+                  onFormAddressChange("subdistrict", e.target.value)
+                }
+              />
+            </Grid>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 12, md: 12 }} container spacing={0.5}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <FormLabel>Postal Code</FormLabel>
+            </Grid>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
+              <TextField
+                value={formData.mailing_address.postal_code}
+                helperText={error.postal_code}
+                error={!!error.postal_code}
+                onChange={(e) =>
+                  onFormAddressChange("postal_code", e.target.value)
+                }
+              />
+            </Grid>
+          </Grid>
+          <Grid
+            size={{ xs: 12, sm: 12, md: 12 }}
+            container
+            sx={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <Grid
+              size={10}
+              sx={{
+                p: 2.5,
+                border: "2px solid #E8E9C8",
+                borderRadius: "16px",
+                bgcolor: "#F2F4E9",
+              }}
+            >
+              <Typography variant="caption" color="primary">
+                <InfoIcon
+                  sx={{
+                    fontSize: 15,
+                    color: "#5B9BD5",
+                    lineHeight: 0.5,
+                  }}
+                />{" "}
+                This address is used for this gift delivery only and{" "}
+                <strong>will not update your customer profile.</strong> Our
+                customer service team may contact you to confirm the delivery
+                details.
+              </Typography>
+            </Grid>
+          </Grid>
+          <Grid size={12} sx={{ mt: 2, mb: 1 }}>
+            <Button loading={loading} onClick={handleRedeemWithAddress}>
+              Confirm Delivery
+            </Button>
+          </Grid>
+          <Grid size={12}>
+            <Button
+              variant="outlined"
+              color="primary"
+              onClick={handleCloseAddressForm}
+            >
+              Back
+            </Button>
           </Grid>
         </Grid>
       )}

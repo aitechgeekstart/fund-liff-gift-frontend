@@ -21,7 +21,7 @@ const secondary = {
 const tertiary = {
   main: "#fdf7dd",
   dark: "#8d7c5d",
-  light: "#f4f4f0",
+  light: "#f6f4eb",
 };
 
 const yellow = {
@@ -59,10 +59,11 @@ const getTheme = (color = "primary") =>
     typography: {
       fontFamily:
         "var(--font-noto-sans-thai), var(--font-noto-sans), sans-serif",
-      htmlFontSize: 16,
+      htmlFontSize: 14,
+      body: { fontSize: "14px" },
       body1: { fontSize: "16px" },
       body2: { fontSize: "14px" },
-      caption: { fontSize: "10px" },
+      caption: { fontSize: "12px" },
     },
     spacing: (factor) => {
       const spacingMap = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };

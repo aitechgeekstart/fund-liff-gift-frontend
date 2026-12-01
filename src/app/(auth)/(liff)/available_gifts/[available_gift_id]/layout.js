@@ -44,7 +44,14 @@ export default function Layout({ children }) {
           </Toolbar>
         </AppBar>
 
-        <Box sx={{ p: 3 }}>{children}</Box>
+        <Box
+          sx={{
+            py: 3,
+            px: 5,
+          }}
+        >
+          {children}
+        </Box>
       </Box>
     </CheckLayoutPermission>
   );

@@ -52,3 +52,39 @@ export function useGiftCampaignCustomerCounts(isReady = false, params = {}) {
     data,
   };
 }
+
+export function useMyAvailableInfo(isReady = false, id, params = {}) {
+  const swr = useCustomSWR(
+    isReady && !!id,
+    `/api/v1/liff/gift_campaign_customers/my_available/${id}`,
+    true,
+    null,
+    params,
+  );
+  const data = swr.data?.gift_campaign_customer
+    ? decorate(swr.data?.gift_campaign_customer, "giftCampaignCustomer")
+    : {};
+
+  return {
+    ...swr,
+    data,
+  };
+}
+
+export function useMyGiftInfo(isReady = false, id, params = {}) {
+  const swr = useCustomSWR(
+    isReady && !!id,
+    `/api/v1/liff/gift_campaign_customers/my_gifts/${id}`,
+    true,
+    null,
+    params,
+  );
+  const data = swr.data?.gift_campaign_customer
+    ? decorate(swr.data?.gift_campaign_customer, "giftCampaignCustomer")
+    : {};
+
+  return {
+    ...swr,
+    data,
+  };
+}
