@@ -1,10 +1,15 @@
 "use client";
-import { LegacyNextLink } from "@/components/Global";
+import { LegacyNextLink, LoadingScreen } from "@/components/Global";
 import { useGiftCampaignCustomerCounts } from "@/swr/use-gift-campaign-customers";
 import { Box, Grid, Typography } from "@mui/material";
+import { isEmpty } from "lodash";
 
 export default function Page() {
-  const { data } = useGiftCampaignCustomerCounts(true);
+  const { data, isValidating } = useGiftCampaignCustomerCounts(true);
+
+  if (isEmpty(data) || (isValidating && isEmpty(data))) {
+    return <LoadingScreen />;
+  }
 
   return (
     <Grid container spacing={2}>
@@ -46,7 +51,7 @@ export default function Page() {
                   }}
                 >
                   <Typography variant="body" color="primary">
-                    {data.available_count}
+                    {data?.available_count || 0}
                   </Typography>
                 </Box>
               </Grid>
@@ -91,7 +96,7 @@ export default function Page() {
                   }}
                 >
                   <Typography variant="body" color="tertiary">
-                    {data.gifts_count}
+                    {data?.gifts_count || 0}
                   </Typography>
                 </Box>
               </Grid>
