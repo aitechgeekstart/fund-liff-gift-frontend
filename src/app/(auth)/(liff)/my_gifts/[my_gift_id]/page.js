@@ -2,20 +2,22 @@
 import { LoadingScreen, StatusLabel } from "@/components/Global";
 import MyGiftVoucherCard from "@/components/Info/MyGiftVoucherCard";
 import dayjs from "@/helpers/dayjs";
-import { useMyGifts } from "@/swr/use-gift-campaign-customers";
+import { useGiftCampaignCustomer } from "@/swr/use-gift-campaign-customers";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { Card, CardContent, Divider, Grid, Typography } from "@mui/material";
-import { find, isEmpty } from "lodash";
+import { isEmpty } from "lodash";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
 export default function Page() {
   const params = useParams();
   const [copied, setCopied] = useState(false);
-  const { data: myGifts, isValidating } = useMyGifts(true);
-  const data = find(myGifts, ["id", params.my_gift_id]);
+  const { data, isValidating } = useGiftCampaignCustomer(
+    true,
+    params.my_gift_id,
+  );
 
-  if (isEmpty(myGifts) || (isValidating && isEmpty(myGifts))) {
+  if (isEmpty(data) || (isValidating && isEmpty(data))) {
     return <LoadingScreen />;
   }
 

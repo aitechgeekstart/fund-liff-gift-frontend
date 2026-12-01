@@ -8,7 +8,7 @@ import {
 } from "@/components/Global";
 import GiftVoucherCard from "@/components/Info/GiftVoucherCard";
 import { useAuth } from "@/hooks/use-auth";
-import { useMyAvailable } from "@/swr/use-gift-campaign-customers";
+import { useGiftCampaignCustomer } from "@/swr/use-gift-campaign-customers";
 import InfoIcon from "@mui/icons-material/Info";
 import {
   Box,
@@ -18,7 +18,7 @@ import {
   Grid,
   Typography,
 } from "@mui/material";
-import { find, isEmpty } from "lodash";
+import { isEmpty } from "lodash";
 import { useParams, useRouter } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
@@ -49,10 +49,12 @@ export default function Page() {
   const [loading, setLoading] = useState(false);
   const [openAddressForm, setOpenAddressForm] = useState(false);
 
-  const { data: available, isValidating } = useMyAvailable(true);
-  const data = find(available, ["id", params.available_gift_id]);
+  const { data, isValidating } = useGiftCampaignCustomer(
+    true,
+    params.available_gift_id,
+  );
 
-  if (isEmpty(available) || (isValidating && isEmpty(available))) {
+  if (isEmpty(data) || (isValidating && isEmpty(data))) {
     return <LoadingScreen />;
   }
 
@@ -157,56 +159,62 @@ export default function Page() {
               Choose redemption
             </Typography>
           </Grid>
-          <Grid size={12}>
-            <Card
-              elevation={0}
-              sx={{
-                p: 2,
-                borderRadius: 2,
-                width: "100%",
-                boxSizing: "border-box",
-                ...selectStyled,
-                ...(formData.fulfillment_type === "digital" && selectedStyled),
-              }}
-              onClick={() => onFormChange("fulfillment_type", "digital")}
-            >
-              <Box>
-                <Typography variant="body" sx={{ fontWeight: "bold" }}>
-                  Accept by Digital
-                </Typography>
-              </Box>
-              <Box>
-                <Typography variant="caption">
-                  The digital gift will send to your email
-                </Typography>
-              </Box>
-            </Card>
-          </Grid>
-          <Grid size={12}>
-            <Card
-              elevation={0}
-              sx={{
-                p: 2,
-                borderRadius: 2,
-                width: "100%",
-                boxSizing: "border-box",
-                ...selectStyled,
-                ...(formData.fulfillment_type === "physical" && selectedStyled),
-              }}
-              onClick={() => onFormChange("fulfillment_type", "physical")}
-            >
-              <Box>
-                <Typography variant="body" sx={{ fontWeight: "bold" }}>
-                  Accept by Post
-                </Typography>
-              </Box>
-              <Box>
-                <Typography variant="caption">
-                  Deliver in 3-5 business days
-                </Typography>
-              </Box>
-            </Card>
-          </Grid>
+          {data.isDigitalType() && (
+            <Grid size={12}>
+              <Card
+                elevation={0}
+                sx={{
+                  p: 2,
+                  borderRadius: 2,
+                  width: "100%",
+                  boxSizing: "border-box",
+                  ...selectStyled,
+                  ...(formData.fulfillment_type === "digital" &&
+                    selectedStyled),
+                }}
+                onClick={() => onFormChange("fulfillment_type", "digital")}
+              >
+                <Box>
+                  <Typography variant="body" sx={{ fontWeight: "bold" }}>
+                    Accept by Digital
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography variant="caption">
+                    The digital gift will send to your email
+                  </Typography>
+                </Box>
+              </Card>
+            </Grid>
+          )}
+          {data.isPhysicalType() && (
+            <Grid size={12}>
+              <Card
+                elevation={0}
+                sx={{
+                  p: 2,
+                  borderRadius: 2,
+                  width: "100%",
+                  boxSizing: "border-box",
+                  ...selectStyled,
+                  ...(formData.fulfillment_type === "physical" &&
+                    selectedStyled),
+                }}
+                onClick={() => onFormChange("fulfillment_type", "physical")}
+              >
+                <Box>
+                  <Typography variant="body" sx={{ fontWeight: "bold" }}>
+                    Accept by Post
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography variant="caption">
+                    Deliver in 3-5 business days
+                  </Typography>
+                </Box>
+              </Card>
+            </Grid>
+          )}
           <Grid size={12}>
             <Button loading={loading} onClick={handleRedeem}>
               Confirm
