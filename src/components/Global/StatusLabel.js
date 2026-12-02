@@ -1,14 +1,16 @@
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import { styled } from "@mui/material/styles";
-import { upperCase } from "lodash";
+import { startCase } from "lodash";
 
 const StyledChip = styled((props) => <Chip {...props} />)((props) => ({
   ...(props.fullwidth === "true" && {
     width: "100%",
     textAlign: "center",
   }),
-  "&.MuiChip-label": { fontSize: "12px" },
+  fontWeight: "bold",
+  fontSize: "12px",
+  padding: "13px 3px",
 }));
 
 export default function StatusLabel(props) {
@@ -18,13 +20,14 @@ export default function StatusLabel(props) {
     text,
     justifyContent = "center",
     fullWidth = false,
+    variant = "outlined",
     ...others
   } = props;
   const statusText = () => {
     if (!!text) {
       return text;
     } else {
-      return upperCase(label);
+      return startCase(label);
     }
   };
   const statusColor = () => {
@@ -34,8 +37,7 @@ export default function StatusLabel(props) {
       case "confirmed":
       case "complete":
         return "success";
-      case "pending":
-      case "waiting":
+      case "redeemed":
         return "warning";
       case "copy":
         return "primary";
@@ -52,6 +54,7 @@ export default function StatusLabel(props) {
         return color;
     }
   };
+
   return (
     <Stack
       direction="row"
@@ -69,6 +72,7 @@ export default function StatusLabel(props) {
         color={statusColor()}
         size="small"
         fullwidth={fullWidth.toString()}
+        variant={variant}
         {...others}
       />
     </Stack>

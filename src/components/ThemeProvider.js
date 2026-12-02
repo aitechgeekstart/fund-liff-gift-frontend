@@ -8,6 +8,7 @@ import { useMemo } from "react";
 const primary = {
   main: "#7f825a",
   light: "#EAE9D9",
+  dark: "#7f825a",
   contrastText: "#fdf7dd",
 };
 
@@ -20,8 +21,9 @@ const secondary = {
 
 const tertiary = {
   main: "#fdf7dd",
-  dark: "#8d7c5d",
   light: "#f6f4eb",
+  dark: "#8d7c5d",
+  contrastText: "#fdf7dd",
 };
 
 const yellow = {
@@ -29,8 +31,15 @@ const yellow = {
   light: "#FEF8DE",
 };
 
+const warning = {
+  main: "#cf7331",
+  dark: "#503213",
+  light: "#f4e5d0",
+};
+
 const grey = {
   main: "#616161",
+  dark: "#616161",
   light: "#A3A3A3",
   lightlow: "#aeaeae",
   contrastText: "#fff",
@@ -38,9 +47,12 @@ const grey = {
 
 const white = {
   main: "#ffff",
+  dark: "#ffff",
+  light: "#ffff",
+  contrastText: "#ffff",
 };
 
-const getTheme = (color = "primary") =>
+const getTheme = (color) =>
   createTheme({
     palette: {
       primary,
@@ -49,6 +61,7 @@ const getTheme = (color = "primary") =>
       yellow,
       grey,
       white,
+      warning,
       contrastText: {
         default: "#3D3D3D",
       },
@@ -78,8 +91,9 @@ const getTheme = (color = "primary") =>
       MuiChip: {
         defaultProps: { size: "small" },
         styleOverrides: {
-          outlined: ({ theme }) => {
-            const palette = theme.palette[color] || theme.palette.primary;
+          outlined: ({ theme, ownerState }) => {
+            const palette =
+              theme.palette[ownerState?.color] || theme.palette.primary;
 
             return {
               backgroundColor: palette.light,

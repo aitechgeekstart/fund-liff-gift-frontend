@@ -21,7 +21,7 @@ const MyGiftVoucherCard = (props) => {
     >
       <CardContent
         sx={{
-          p: 4,
+          padding: "20px",
           "&:last-child": {
             pb: 4,
           },

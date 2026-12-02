@@ -1,10 +1,18 @@
 "use client";
 import { LoadingScreen, StatusLabel } from "@/components/Global";
 import MyGiftVoucherCard from "@/components/Info/MyGiftVoucherCard";
-import dayjs from "@/helpers/dayjs";
 import { useGiftCampaignCustomer } from "@/swr/use-gift-campaign-customers";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import { Card, CardContent, Divider, Grid, Typography } from "@mui/material";
+import {
+  Box,
+  Card,
+  CardContent,
+  Divider,
+  Grid,
+  Tab,
+  Tabs,
+  Typography,
+} from "@mui/material";
 import { isEmpty } from "lodash";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -12,6 +20,7 @@ import { useState } from "react";
 export default function Page() {
   const params = useParams();
   const [copied, setCopied] = useState(false);
+  const [selectedTab, setSelectedTab] = useState("qr");
   const { data, isValidating } = useGiftCampaignCustomer(
     true,
     params.my_gift_id,
@@ -34,139 +43,221 @@ export default function Page() {
 
   return (
     <Grid container spacing={2}>
-      <Grid size={12}>
-        <MyGiftVoucherCard
-          title={data.campaign.name}
-          description={data.campaign.description}
-          status={data.status}
-          image={data.images && data.images[0].url}
-        />
-      </Grid>
-
-      <Grid size={12}>
-        <Card
-          elevation={0}
-          sx={{
-            borderRadius: "30px",
-            bgcolor: "#FFFFFF",
-            overflow: "hidden",
-          }}
-        >
-          <CardContent>
-            <Grid container spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-              <Grid size={12}>
-                <Typography variant="body2" color="primary">
-                  Tracking number : Thailand Post EMS
-                </Typography>
-              </Grid>
-              <Grid size={12} container spacing={1}>
-                <Grid size={8}>
-                  <Typography variant="h5" sx={{ fontWeight: "bold" }}>
-                    {data.tracking_number}
-                  </Typography>
-                </Grid>
-                <Grid size={3} sx={{ display: "flex", justifyContent: "end" }}>
-                  {copied ? (
-                    <CheckCircleIcon color="success" />
-                  ) : (
-                    <StatusLabel
-                      label="Copy"
-                      onClick={handleCopy}
-                      variant="outlined"
-                      sx={{ borderRadius: "6px", fontWeight: "bold" }}
-                    />
-                  )}
-                </Grid>
-              </Grid>
-              <Grid size={12} sx={{ pb: 2, pt: 1 }}>
-                <Divider
-                  sx={{
-                    border: 0,
-                    height: "1px",
-                    backgroundImage: (theme) =>
-                      `repeating-linear-gradient(to right, ${theme.palette.primary.light} 0 4px, transparent 4px 8px)`,
-                  }}
-                />
-              </Grid>
-              <Grid size={12}>
-                <Typography
-                  variant="body2"
-                  color="primary"
-                  sx={{ fontWeight: "bold" }}
+      {data.fulfillment_type === "physical" ? (
+        <>
+          <Grid size={12}>
+            <MyGiftVoucherCard
+              title={data.campaign.name}
+              description={data.campaign.description}
+              status={data.status}
+              image={data.images && data.images[0].url}
+            />
+          </Grid>
+          <Grid size={12}>
+            <Card
+              elevation={0}
+              sx={{
+                borderRadius: "30px",
+                bgcolor: "#FFFFFF",
+                overflow: "hidden",
+              }}
+            >
+              <CardContent>
+                <Grid
+                  container
+                  spacing={0.5}
+                  sx={{ flex: 1, minWidth: 0, padding: "5px" }}
                 >
-                  📍 {data.recipient_full_name}
-                </Typography>
-              </Grid>
-              <Grid size={12}>
-                <Typography variant="body2" color="primary">
-                  {data.shipping_address.full_address}
-                </Typography>
-              </Grid>
-            </Grid>
-          </CardContent>
-        </Card>
-      </Grid>
+                  <Grid size={12}>
+                    <Typography variant="body2" color="primary">
+                      Tracking number
+                    </Typography>
+                  </Grid>
+                  <Grid size={12} container spacing={1}>
+                    <Grid size={9}>
+                      {!!data.tracking_number ? (
+                        <Typography variant="h5" sx={{ fontWeight: "bold" }}>
+                          {data.tracking_number}
+                        </Typography>
+                      ) : (
+                        <Typography
+                          variant="h5"
+                          color="error"
+                          sx={{ fontWeight: "bold" }}
+                        >
+                          Tracking Number will show when admin fill
+                        </Typography>
+                      )}
+                    </Grid>
+                    <Grid
+                      size={3}
+                      sx={{ display: "flex", justifyContent: "end" }}
+                    >
+                      {copied ? (
+                        <CheckCircleIcon color="success" />
+                      ) : (
+                        <StatusLabel
+                          label="Copy"
+                          onClick={handleCopy}
+                          variant="outlined"
+                          sx={{
+                            borderRadius: "8px",
+                            fontWeight: "bold",
+                            fontSize: "12px",
+                            padding: "13px 3px",
+                          }}
+                        />
+                      )}
+                    </Grid>
+                  </Grid>
+                  <Grid size={12} sx={{ pb: 2, pt: 1 }}>
+                    <Divider
+                      sx={{
+                        border: 0,
+                        height: "1px",
+                        backgroundImage: (theme) =>
+                          `repeating-linear-gradient(to right, ${theme.palette.primary.light} 0 4px, transparent 4px 8px)`,
+                      }}
+                    />
+                  </Grid>
+                  <Grid size={12}>
+                    <Typography
+                      variant="body2"
+                      color="primary"
+                      sx={{ fontWeight: "bold" }}
+                    >
+                      📍 {data.recipient_full_name}
+                    </Typography>
+                  </Grid>
+                  <Grid size={12}>
+                    <Typography variant="body2" color="primary">
+                      {data.mailing_address?.full_address}
+                    </Typography>
+                  </Grid>
+                </Grid>
+              </CardContent>
+            </Card>
+          </Grid>
+        </>
+      ) : (
+        <>
+          <Grid size={12}>
+            <Card
+              elevation={0}
+              sx={{
+                borderRadius: "30px",
+                backgroundColor: "#927552",
+                background:
+                  "linear-gradient(90deg,rgba(120, 89, 54, 1) 0%, rgba(152, 122, 86, 1) 90%)",
+                padding: "2px",
+              }}
+            >
+              <CardContent>
+                <Grid container spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
+                  <Grid
+                    size={12}
+                    container
+                    spacing={1}
+                    sx={{
+                      backgroundColor: "#7f5f39",
+                      padding: "50px 20px",
+                    }}
+                  >
+                    <Grid size={12}>
+                      <Typography
+                        variant="h5"
+                        color="white"
+                        sx={{ fontWeight: "bold" }}
+                      >
+                        {data.campaign?.name}
+                      </Typography>
+                    </Grid>
+                  </Grid>
+                </Grid>
+              </CardContent>
+            </Card>
+          </Grid>
 
-      <Grid size={12}>
-        <Card
-          elevation={0}
-          sx={{
-            borderRadius: "30px",
-            bgcolor: "#FFFFFF",
-            overflow: "hidden",
-          }}
-        >
-          <CardContent>
-            <Grid container spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-              <Grid
-                size={12}
-                container
-                spacing={1}
+          {data.digital_codes.length > 0 ? (
+            <Grid size={12}>
+              <Box
                 sx={{
                   backgroundColor: (theme) => theme.palette.primary.light,
-                  borderRadius: "20px",
-                  padding: "20px",
-                  mb: 2,
+                  color: (theme) => theme.palette.primary.main,
+                  borderRadius: "5px",
+                  p: 0.7,
+                  mb: 4,
                 }}
               >
-                <Grid size={8}>
-                  <Typography variant="h5" sx={{ fontWeight: "bold" }}>
-                    {data.tracking_number || data.id}
-                  </Typography>
-                </Grid>
-                <Grid size={3} sx={{ display: "flex", justifyContent: "end" }}>
-                  {copied ? (
-                    <CheckCircleIcon color="success" />
-                  ) : (
-                    <StatusLabel
-                      label="Copy"
-                      onClick={handleCopy}
-                      sx={{ borderRadius: "6px", fontWeight: "bold" }}
-                    />
-                  )}
-                </Grid>
-              </Grid>
-
-              <Grid size={6}>
-                <Typography variant="body2" color="primary">
-                  Accepted{" "}
-                  <strong>
-                    {dayjs(data.campaign.gift_valid_from).format("D MMM YYYY")}
-                  </strong>
-                </Typography>
-              </Grid>
-              <Grid size={6}>
-                <Typography variant="body2" color="primary">
-                  Valid until{" "}
-                  <strong>
-                    {dayjs(data.campaign.gift_valid_until).format("D MMM YYYY")}
-                  </strong>
-                </Typography>
-              </Grid>
+                <Tabs
+                  value={selectedTab}
+                  onChange={(_, value) => setSelectedTab(value)}
+                  variant="fullWidth"
+                  slotProps={{
+                    indicator: {
+                      sx: {
+                        display: "none",
+                      },
+                    },
+                  }}
+                  sx={{
+                    "& .MuiTab-root": {
+                      borderRadius: "5px",
+                      height: "20px",
+                      fontWeight: 600,
+                      textTransform: "none",
+                    },
+                    "& .Mui-selected": {
+                      backgroundColor: (theme) => theme.palette.primary.main,
+                      color: (theme) => theme.palette.tertiary.main,
+                      boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
+                    },
+                  }}
+                >
+                  <Tab value="qr" label="QR Code" />
+                  <Tab value="barcode" label="Barcode" />
+                </Tabs>
+              </Box>
             </Grid>
-          </CardContent>
-        </Card>
-      </Grid>
+          ) : (
+            <Grid size={12}>
+              <Card
+                elevation={0}
+                sx={{
+                  borderRadius: "3px",
+                  backgroundColor: (theme) => theme.palette.primary.light,
+                  padding: "5px 2px",
+                  height: "250px",
+                  display: "flex",
+                  alignItems: "center",
+                }}
+              >
+                <CardContent>
+                  <Box>
+                    <Typography
+                      variant="body1"
+                      color="primary"
+                      sx={{ fontWeight: "bold" }}
+                    >
+                      Gift is not ready yet.
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography
+                      variant="body1"
+                      color="primary"
+                      sx={{ fontWeight: "bold" }}
+                    >
+                      After the gift is ready we will send message to let you
+                      know again.
+                    </Typography>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+          )}
+        </>
+      )}
     </Grid>
   );
 }

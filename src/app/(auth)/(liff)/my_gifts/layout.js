@@ -2,8 +2,11 @@
 import { CheckLayoutPermission, LegacyNextLink } from "@/components/Global";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { AppBar, Box, Toolbar, Typography } from "@mui/material";
+import { useRouter } from "next/navigation";
 
 export default function Layout({ children }) {
+  const router = useRouter();
+
   return (
     <CheckLayoutPermission permissions="no_permission">
       <Box
@@ -22,7 +25,7 @@ export default function Layout({ children }) {
           }}
         >
           <Toolbar>
-            <LegacyNextLink href="/gifts">
+            <LegacyNextLink href="" onClick={() => router.back()}>
               <ArrowBackIcon fontSize="large" sx={{ pr: 1 }} />
             </LegacyNextLink>
             <Box
