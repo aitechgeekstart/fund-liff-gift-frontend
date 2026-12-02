@@ -81,7 +81,7 @@ export default function Page() {
                         </Typography>
                       ) : (
                         <Typography
-                          variant="h5"
+                          variant="body"
                           color="error"
                           sx={{ fontWeight: "bold" }}
                         >
