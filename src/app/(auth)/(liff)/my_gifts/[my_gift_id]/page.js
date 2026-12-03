@@ -1,5 +1,10 @@
 "use client";
-import { LoadingScreen, StatusLabel } from "@/components/Global";
+import {
+  Barcode,
+  LoadingScreen,
+  QRCode,
+  StatusLabel,
+} from "@/components/Global";
 import MyGiftVoucherCard from "@/components/Info/MyGiftVoucherCard";
 import { useGiftCampaignCustomer } from "@/swr/use-gift-campaign-customers";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -179,46 +184,145 @@ export default function Page() {
           </Grid>
 
           {data.digital_codes.length > 0 ? (
-            <Grid size={12}>
-              <Box
-                sx={{
-                  backgroundColor: (theme) => theme.palette.primary.light,
-                  color: (theme) => theme.palette.primary.main,
-                  borderRadius: "5px",
-                  p: 0.7,
-                  mb: 4,
-                }}
-              >
-                <Tabs
-                  value={selectedTab}
-                  onChange={(_, value) => setSelectedTab(value)}
-                  variant="fullWidth"
-                  slotProps={{
-                    indicator: {
-                      sx: {
-                        display: "none",
-                      },
-                    },
-                  }}
+            <>
+              <Grid size={12}>
+                <Box
                   sx={{
-                    "& .MuiTab-root": {
-                      borderRadius: "5px",
-                      height: "20px",
-                      fontWeight: 600,
-                      textTransform: "none",
-                    },
-                    "& .Mui-selected": {
-                      backgroundColor: (theme) => theme.palette.primary.main,
-                      color: (theme) => theme.palette.tertiary.main,
-                      boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
-                    },
+                    backgroundColor: (theme) => theme.palette.primary.light,
+                    color: (theme) => theme.palette.primary.main,
+                    borderRadius: "5px",
+                    p: 0.7,
+                    mb: 1,
                   }}
                 >
-                  <Tab value="qr" label="QR Code" />
-                  <Tab value="barcode" label="Barcode" />
-                </Tabs>
-              </Box>
-            </Grid>
+                  <Tabs
+                    value={selectedTab}
+                    onChange={(_, value) => setSelectedTab(value)}
+                    variant="fullWidth"
+                    slotProps={{
+                      indicator: {
+                        sx: {
+                          display: "none",
+                        },
+                      },
+                    }}
+                    sx={{
+                      "& .MuiTab-root": {
+                        borderRadius: "5px",
+                        height: "20px",
+                        fontWeight: 600,
+                        textTransform: "none",
+                      },
+                      "& .MuiTab-root.Mui-selected": {
+                        backgroundColor: (theme) => theme.palette.primary.main,
+                        color: (theme) => theme.palette.tertiary.main,
+                        boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
+                      },
+                    }}
+                  >
+                    <Tab value="qr" label="QR Code" />
+                    <Tab value="barcode" label="Barcode" />
+                  </Tabs>
+                </Box>
+              </Grid>
+              {selectedTab === "qr" && (
+                <>
+                  {data.digital_codes.map((code) => (
+                    <Grid
+                      key={code}
+                      size={12}
+                      container
+                      spacing={1}
+                      sx={{
+                        justifyContent: "center",
+                        backgroundColor: "#ffff",
+                        padding: "20px 0",
+                      }}
+                    >
+                      <Grid
+                        size={12}
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <QRCode
+                          value={code}
+                          size={350}
+                          errorCorrectionLevel="H"
+                          downloadable={false}
+                        />
+                      </Grid>
+                      <Grid
+                        size={12}
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Typography
+                          variant="body1"
+                          color="primary"
+                          sx={{ fontWeight: "bold" }}
+                        >
+                          {code}
+                        </Typography>
+                      </Grid>
+                    </Grid>
+                  ))}
+                </>
+              )}
+              {selectedTab === "barcode" && (
+                <>
+                  {data.digital_codes.map((code) => (
+                    <Grid
+                      key={code}
+                      size={12}
+                      container
+                      spacing={4}
+                      sx={{
+                        justifyContent: "center",
+                        backgroundColor: "#ffff",
+                        padding: "15px 0",
+                      }}
+                    >
+                      <Grid
+                        size={12}
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                          marginTop: "40px",
+                        }}
+                      >
+                        <Barcode
+                          value={code}
+                          format="CODE128"
+                          width={4}
+                          height={100}
+                          displayValue={false}
+                          fontSize={14}
+                        />
+                      </Grid>
+                      <Grid
+                        size={12}
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <Typography
+                          variant="body1"
+                          color="primary"
+                          sx={{ fontWeight: "bold" }}
+                        >
+                          {code}
+                        </Typography>
+                      </Grid>
+                    </Grid>
+                  ))}
+                </>
+              )}
+            </>
           ) : (
             <Grid size={12}>
               <Card
