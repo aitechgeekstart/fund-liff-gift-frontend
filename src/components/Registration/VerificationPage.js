@@ -90,7 +90,7 @@ export default function VerificationPage(props) {
   return (
     <Container
       maxWidth="xs"
-      sx={{ backgroundColor: (theme) => theme.palette.primary.light }}
+      sx={{ backgroundColor: (theme) => theme.palette.primary.main }}
     >
       <Box
         sx={{

@@ -114,7 +114,7 @@ export default function OTPVerification(props) {
   return (
     <Container
       maxWidth="xs"
-      sx={{ backgroundColor: (theme) => theme.palette.primary.light }}
+      sx={{ backgroundColor: (theme) => theme.palette.primary.main }}
     >
       <Box
         sx={{
