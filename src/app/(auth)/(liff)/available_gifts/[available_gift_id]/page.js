@@ -330,11 +330,11 @@ export default function Page() {
               />
             </Grid>
           </Grid>
-          <Grid size={{ xs: 12, sm: 12, md: 12 }} container spacing={0.5}>
+          <Grid size={{ xs: 6, sm: 6, md: 6 }} container spacing={0.5}>
             <Grid size={{ xs: 12, sm: 12, md: 12 }}>
               <FormLabel>Room No</FormLabel>
             </Grid>
-            <Grid size={{ xs: 6, sm: 6, md: 6 }}>
+            <Grid size={{ xs: 12, sm: 12, md: 12 }}>
               <TextField
                 value={formData.mailing_address.room_no}
                 helperText={error.room_no}
@@ -471,7 +471,7 @@ export default function Page() {
               />
             </Grid>
           </Grid>
-          <Grid size={{ xs: 12, sm: 12, md: 12 }} container spacing={0.5}>
+          <Grid size={{ xs: 6, sm: 6, md: 6 }} container spacing={0.5}>
             <Grid size={{ xs: 12, sm: 12, md: 12 }}>
               <FormLabel>Sub-District</FormLabel>
             </Grid>
