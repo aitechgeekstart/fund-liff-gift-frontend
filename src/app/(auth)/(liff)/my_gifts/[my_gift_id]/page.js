@@ -55,7 +55,11 @@ export default function Page() {
               title={data.campaign.name}
               description={data.campaign.description}
               status={data.status}
-              image={data.images && data.images[0].url}
+              image={
+                (data.campaign?.images || []).length > 0
+                  ? data.campaign?.images[0].url
+                  : ""
+              }
             />
           </Grid>
           <Grid size={12}>

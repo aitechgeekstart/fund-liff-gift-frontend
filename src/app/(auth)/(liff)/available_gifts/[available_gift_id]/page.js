@@ -140,7 +140,11 @@ export default function Page() {
               title={data.campaign.name}
               detail={data.campaign.description}
               expireDate={data.campaign.gift_valid_until}
-              image={data.campaign.images[0]}
+              image={
+                (data.campaign?.images || []).length > 0
+                  ? data.campaign?.images[0].url
+                  : ""
+              }
             />
           </Grid>
           <Grid size={12}>

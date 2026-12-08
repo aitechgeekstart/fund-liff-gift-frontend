@@ -75,7 +75,11 @@ export default function Page() {
                 title={row.campaign.name}
                 detail={row.campaign.description}
                 expireDate={row.campaign.gift_valid_until}
-                image={row.campaign.images[0]}
+                image={
+                  (row.campaign?.images || []).length > 0
+                    ? row.campaign?.images[0].url
+                    : ""
+                }
               />
             </LegacyNextLink>
           </Grid>

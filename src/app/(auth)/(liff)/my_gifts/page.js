@@ -9,13 +9,17 @@ import { useState } from "react";
 const tabOptions = [
   { label: "All", value: "all" },
   { label: "Digital", value: "digital" },
-  { label: "Via Post", value: "post" },
+  { label: "Via Post", value: "physical" },
 ];
 
 export default function Page() {
   const [selectedTab, setSelectedTab] = useState("all");
 
-  const { data: data, isValidating } = useMyGifts(true);
+  const { data: data, isValidating } = useMyGifts(true, {
+    ...(selectedTab !== "all" && {
+      fulfillment_type: selectedTab,
+    }),
+  });
 
   if (isEmpty(data) || (isValidating && isEmpty(data))) {
     return <LoadingScreen />;
@@ -72,7 +76,11 @@ export default function Page() {
               title={row.campaign.name}
               description={row.campaign.description}
               status={row.status}
-              image={row.images && row.images[0].url}
+              image={
+                (row.campaign?.images || []).length > 0
+                  ? row.campaign?.images[0].url
+                  : ""
+              }
             />
           </LegacyNextLink>
         </Grid>
