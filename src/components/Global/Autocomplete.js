@@ -18,6 +18,7 @@ const StyledAutoComplete = styled(Autocomplete, {
     paddingTop: 0,
     paddingBottom: 0,
     height,
+    backgroundColor: "#ffff",
     ...(!!bgcolor && { background: bgcolor }),
   },
 }));

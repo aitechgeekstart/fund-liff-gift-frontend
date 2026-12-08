@@ -1,5 +1,6 @@
 "use client";
 import {
+  Autocomplete,
   Button,
   FormLabel,
   LegacyNextLink,
@@ -8,6 +9,7 @@ import {
 } from "@/components/Global";
 import GiftVoucherCard from "@/components/Info/GiftVoucherCard";
 import { useAuth } from "@/hooks/use-auth";
+import { useAddresses } from "@/swr/use-addresses";
 import { useGiftCampaignCustomer } from "@/swr/use-gift-campaign-customers";
 import InfoIcon from "@mui/icons-material/Info";
 import {
@@ -49,11 +51,21 @@ export default function Page() {
   const [error, setError] = useState({});
   const [loading, setLoading] = useState(false);
   const [openAddressForm, setOpenAddressForm] = useState(false);
+  const [addressOptions, setAddressOptions] = useImmer({
+    districts: [],
+    subdistricts: [],
+  });
 
   const { data, isValidating } = useGiftCampaignCustomer(
     true,
     params.available_gift_id,
   );
+
+  const { data: addresses, isValidating: loadingAddresses } =
+    useAddresses(true);
+  const provinceOptions = Object.values(addresses).map((x) => {
+    return { id: x.th, label: x.th, value: x };
+  });
 
   if (isEmpty(data) || (isValidating && isEmpty(data))) {
     return <LoadingScreen />;
@@ -71,11 +83,39 @@ export default function Page() {
     });
   };
 
+  const onMultipleAddressChange = (obj) => {
+    setFormData((draft) => {
+      Object.entries(obj).forEach(([key, value]) => {
+        draft["mailing_address"][key] = value;
+      });
+    });
+  };
+
   const handleCloseAddressForm = () => {
     setOpenAddressForm(false);
     setFormData({
       ...formData,
       mailing_address: {},
+    });
+  };
+
+  const handleSetDistrictOptions = (value) => {
+    if (!value) return;
+    const options = Object.values(value.districts).map((x) => {
+      return { id: x.th, label: x.th, value: x };
+    });
+    setAddressOptions((draft) => {
+      draft["districts"] = options;
+    });
+  };
+
+  const handleSetSubDistrictOptions = (value) => {
+    if (!value) return;
+    const options = Object.values(value.subdistricts).map((x) => {
+      return { id: x.th, label: x.th, value: x };
+    });
+    setAddressOptions((draft) => {
+      draft["subdistricts"] = options;
     });
   };
 
@@ -375,13 +415,29 @@ export default function Page() {
               <FormLabel>Province</FormLabel>
             </Grid>
             <Grid size={{ xs: 12, sm: 12, md: 12 }}>
-              <TextField
+              <Autocomplete
                 value={formData.mailing_address.province}
-                helperText={error.province}
-                error={!!error.province}
-                onChange={(e) =>
-                  onFormAddressChange("province", e.target.value)
-                }
+                options={provinceOptions}
+                loading={loadingAddresses}
+                renderInput={(params) => (
+                  <TextField
+                    placeholder=""
+                    error={!!error.province}
+                    helperText={error.province}
+                    {...params}
+                  />
+                )}
+                onChange={(e, value) => {
+                  onFormAddressChange("province", value?.id);
+                  if (!!value?.id) {
+                    handleSetDistrictOptions(value.value);
+                  }
+                  onMultipleAddressChange({
+                    district: "",
+                    subdistrict: "",
+                    postal_code: "",
+                  });
+                }}
               />
             </Grid>
           </Grid>
@@ -390,13 +446,28 @@ export default function Page() {
               <FormLabel>District</FormLabel>
             </Grid>
             <Grid size={{ xs: 12, sm: 12, md: 12 }}>
-              <TextField
+              <Autocomplete
                 value={formData.mailing_address.district}
-                helperText={error.district}
-                error={!!error.district}
-                onChange={(e) =>
-                  onFormAddressChange("district", e.target.value)
-                }
+                options={addressOptions.districts}
+                loading={loadingAddresses}
+                renderInput={(params) => (
+                  <TextField
+                    placeholder=""
+                    error={!!error.district}
+                    helperText={error.district}
+                    {...params}
+                  />
+                )}
+                onChange={(e, value) => {
+                  onFormAddressChange("district", value?.id);
+                  if (!!value?.id) {
+                    handleSetSubDistrictOptions(value.value);
+                  }
+                  onMultipleAddressChange({
+                    subdistrict: "",
+                    postal_code: "",
+                  });
+                }}
               />
             </Grid>
           </Grid>
@@ -405,13 +476,24 @@ export default function Page() {
               <FormLabel>Sub-District</FormLabel>
             </Grid>
             <Grid size={{ xs: 12, sm: 12, md: 12 }}>
-              <TextField
+              <Autocomplete
                 value={formData.mailing_address.subdistrict}
-                helperText={error.subdistrict}
-                error={!!error.subdistrict}
-                onChange={(e) =>
-                  onFormAddressChange("subdistrict", e.target.value)
-                }
+                options={addressOptions.subdistricts}
+                loading={loadingAddresses}
+                renderInput={(params) => (
+                  <TextField
+                    placeholder=""
+                    error={!!error.subdistrict}
+                    helperText={error.subdistrict}
+                    {...params}
+                  />
+                )}
+                onChange={(e, value) => {
+                  onFormAddressChange("subdistrict", value?.id);
+                  if (!!value?.id) {
+                    onFormAddressChange("postal_code", value.value.postal_code);
+                  }
+                }}
               />
             </Grid>
           </Grid>
