@@ -35,6 +35,7 @@ const selectedStyled = {
 };
 
 const defaultData = {
+  different_address: false,
   fulfillment_type: "digital",
   mailing_address: {},
 };
@@ -78,18 +79,6 @@ export default function Page() {
     });
   };
 
-  const handleSetMailingAddress = (checked) => {
-    const _params = {
-      ...formData,
-    };
-    if (checked) {
-      _params["mailing_address"] = lineUser.customer.mailing_address;
-    } else {
-      _params["mailing_address"] = {};
-    }
-    setFormData(_params);
-  };
-
   const handleRedeem = () => {
     setLoading(true);
     if (formData.fulfillment_type === "physical") {
@@ -106,10 +95,14 @@ export default function Page() {
 
   const handleRedeemWithAddress = () => {
     setLoading(true);
+    let mailingAddress = formData.mailing_address;
+    if (!formData.different_address) {
+      mailingAddress = lineUser.customer.mailing_address;
+    }
     let _params = {
       fulfillment_type: formData.fulfillment_type,
       email: lineUser.customer.email,
-      mailing_address: formData.mailing_address,
+      mailing_address: mailingAddress,
     };
     redeem(_params);
   };
@@ -256,7 +249,9 @@ export default function Page() {
                   border: "1px solid #d8d8d8",
                   padding: "10px",
                   borderRadius: "10px",
-                  textDecoration: "line-through solid #686868 1px",
+                  textDecoration: formData.different_address
+                    ? "line-through solid #686868 1px"
+                    : "",
                   color: "#aeaeae",
                   backgroundColor: (theme) => theme.palette.white.main,
                 }}
@@ -268,10 +263,9 @@ export default function Page() {
               <FormControlLabel
                 control={
                   <Checkbox
-                    checked={formData.same_address}
+                    checked={formData.different_address}
                     onChange={(checked) => {
-                      onFormChange("same_address", checked.target.checked);
-                      handleSetMailingAddress(checked.target.checked);
+                      onFormChange("different_address", checked.target.checked);
                     }}
                   />
                 }
