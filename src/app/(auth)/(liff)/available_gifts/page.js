@@ -40,7 +40,7 @@ function Layout({ children }) {
                 color="tertiary"
                 sx={{ fontWeight: "bold", fontSize: "1.25rem" }}
               >
-                Accept Gift
+                Your Gift Awaits
               </Typography>
             </Box>
           </Toolbar>
@@ -74,7 +74,6 @@ export default function Page() {
               <GiftVoucherCard
                 title={row.campaign.name}
                 detail={row.campaign.description}
-                expireDate={row.campaign.gift_valid_until}
                 image={
                   (row.campaign?.images || []).length > 0
                     ? row.campaign?.images[0].url

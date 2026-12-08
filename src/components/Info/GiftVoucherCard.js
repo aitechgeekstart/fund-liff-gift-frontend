@@ -1,7 +1,7 @@
 import { Box, Card, CardMedia, Grid, Typography } from "@mui/material";
 
 const GiftVoucherCard = (props) => {
-  const { image, title, detail, expireDate } = props;
+  const { image, title, detail } = props;
   return (
     <Card
       elevation={0}
@@ -58,11 +58,6 @@ const GiftVoucherCard = (props) => {
         <Grid size={12} sx={{ lineHeight: "0.5rem" }}>
           <Typography variant="caption" color="primary">
             {detail}
-          </Typography>
-        </Grid>
-        <Grid size={12} sx={{ mt: 1 }}>
-          <Typography variant="caption" color="primary">
-            {`Accept by ${expireDate}`}
           </Typography>
         </Grid>
       </Grid>

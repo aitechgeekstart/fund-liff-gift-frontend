@@ -25,7 +25,7 @@ export default function Layout({ children }) {
           }}
         >
           <Toolbar>
-            <LegacyNextLink href="" onClick={() => router.back()}>
+            <LegacyNextLink href="/gifts">
               <ArrowBackIcon fontSize="large" sx={{ pr: 1 }} />
             </LegacyNextLink>
             <Box
@@ -41,7 +41,7 @@ export default function Layout({ children }) {
                 color="tertiary"
                 sx={{ fontWeight: "bold", fontSize: "1.25rem" }}
               >
-                My Gifts
+                Your Received Gift
               </Typography>
             </Box>
           </Toolbar>
