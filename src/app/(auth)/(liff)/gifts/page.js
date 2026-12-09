@@ -15,7 +15,7 @@ export default function Page() {
     <Grid container spacing={2}>
       <Grid size={12}>
         <Typography variant="body" color="tertiary" sx={{ fontWeight: "bold" }}>
-          GIFTS
+          View Your Gifts
         </Typography>
       </Grid>
       <Grid size={6}>
@@ -36,7 +36,7 @@ export default function Page() {
                   color="tertiary"
                   sx={{ fontWeight: "bold" }}
                 >
-                  Accept Gift
+                  Your Gift Awaits
                 </Typography>
               </Grid>
               <Grid size={3}>
@@ -57,7 +57,7 @@ export default function Page() {
               </Grid>
               <Grid size={12}>
                 <Typography variant="caption" color="tertiary">
-                  Gifts for you
+                  ของขวัญที่ยืนยันรอรับสิทธิ์
                 </Typography>
               </Grid>
             </Grid>
@@ -81,7 +81,7 @@ export default function Page() {
                   color="primary"
                   sx={{ fontWeight: "bold" }}
                 >
-                  My Gift
+                  Your Received Gift
                 </Typography>
               </Grid>
               <Grid size={3}>
@@ -102,7 +102,7 @@ export default function Page() {
               </Grid>
               <Grid size={12}>
                 <Typography variant="caption" color="primary">
-                  Vouchers & Deliveries
+                  ของขวัญที่ได้รับแล้ว
                 </Typography>
               </Grid>
             </Grid>
